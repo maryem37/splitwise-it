@@ -346,11 +346,12 @@ const dec = D.decisions || {};
 const comp = dec.plan_comparison || {};
 $("p").innerHTML = `
   <h3 style="margin:0 0 8px">Plan Comparison: Baseline vs CP-SAT Optimized</h3>
+  ${comp.optimized ? "" : `<p style="color:var(--mu)">No CP-SAT comparison is included in this dashboard export; optimized values are shown as “Not run”.</p>`}
   <div class="scroll"><table>
     <tr><th>Metric</th><th>Deterministic Baseline</th><th>CP-SAT Optimized</th><th>Delta</th></tr>
-    <tr><td><b>Total Waves</b></td><td>${comp.baseline ? comp.baseline.total_waves : D.wave_count}</td><td>${comp.optimized ? comp.optimized.total_waves : "5"}</td><td>${comp.wave_count_delta || "-1"}</td></tr>
-    <tr><td><b>Estimated TSA Cost</b></td><td>$${comp.baseline ? (comp.baseline.tsa_cost/1e6).toFixed(2) : (D.tsa_cost_total/1e6).toFixed(2)}M</td><td>$${comp.optimized ? (comp.optimized.tsa_cost/1e6).toFixed(2) : "1.38"}M</td><td>${comp.tsa_cost_delta ? "$" + (comp.tsa_cost_delta/1e6).toFixed(2) + "M" : "-$0.55M"}</td></tr>
-    <tr><td><b>Solver Status</b></td><td>${comp.baseline ? comp.baseline.solver_status : "DETERMINISTIC"}</td><td>${comp.optimized ? comp.optimized.solver_status : "FEASIBLE"}</td><td>—</td></tr>
+    <tr><td><b>Total Waves</b></td><td>${comp.baseline ? comp.baseline.total_waves : D.wave_count}</td><td>${comp.optimized ? comp.optimized.total_waves : "Not run"}</td><td>${comp.wave_count_delta ?? "—"}</td></tr>
+    <tr><td><b>Estimated TSA Cost</b></td><td>$${comp.baseline ? (comp.baseline.tsa_cost/1e6).toFixed(2) : (D.tsa_cost_total/1e6).toFixed(2)}M</td><td>${comp.optimized ? "$" + (comp.optimized.tsa_cost/1e6).toFixed(2) + "M" : "Not run"}</td><td>${comp.tsa_cost_delta != null ? "$" + (comp.tsa_cost_delta/1e6).toFixed(2) + "M" : "—"}</td></tr>
+    <tr><td><b>Solver Status</b></td><td>${comp.baseline ? comp.baseline.solver_status : "DETERMINISTIC"}</td><td>${comp.optimized ? comp.optimized.solver_status : "Not run"}</td><td>—</td></tr>
   </table></div>
   <p style="font-size:12px;color:var(--mu);margin-top:6px">${comp.objective_vs_financial_note || "Solver optimizes rate-weighted wave proxy; financial totals mapped post-solve."}</p>
   <h3 style="margin:18px 0 8px">Decision Provenance &amp; Asset Justification</h3>
