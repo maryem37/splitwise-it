@@ -392,7 +392,16 @@ Interactive OpenAPI (Swagger) documentation is available at `http://127.0.0.1:80
 
 - **Groq AI Narrative (`pip install -e ".[ai]"`):** Set `GROQ_API_KEY` in `.env` and run `carveout run-all --ai` for LLM-written executive summaries.
 - **Read-Only MCP Server (`carveout-mcp`):** Exposes `portfolio_summary`, `list_assets`, `asset_dependencies`, and `compute_plan` over local `stdio` transport for IDE/agent integrations without write access.
-- **Neo4j & Cypher (`carveout neo4j-export` / `neo4j-load` / `neo4j-query`):** Exports `:Asset`, `:TSAService`, and `:Licence` nodes and includes 12 named Cypher analytics queries (`transitive_impact`, `tsa_conflicts`, `critical_path`, `cycles`, `shared_blockers`, etc.).
+- **Neo4j, OWL & SHACL (`carveout neo4j-export` / `neo4j-load` / `neo4j-query` / `neo4j-validate`):** Exports and stores `:Asset`, `:TSAService`, and `:Licence` nodes. `schema/carveout-ontology.ttl` defines their OWL vocabulary, while `schema/carveout-shapes.ttl` defines SHACL data rules. `neo4j-load` validates the persisted graph after loading; `neo4j-validate` checks an existing graph. The optional `neo4j` extra installs Neo4j Driver, RDFLib, and pySHACL. Twelve named Cypher analytics queries remain available.
+
+Install the integration with `pip install -e ".[neo4j]"`, then load and validate a portfolio against a running Neo4j instance:
+
+```bash
+carveout neo4j-load --neo4j-uri bolt://localhost:7687 --neo4j-user neo4j --neo4j-password your-password
+carveout neo4j-validate --neo4j-uri bolt://localhost:7687 --neo4j-user neo4j --neo4j-password your-password
+```
+
+`neo4j-load` clears the target graph by default; pass `--no-clear` to preserve existing nodes.
 
 ---
 

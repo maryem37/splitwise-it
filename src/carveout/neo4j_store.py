@@ -263,6 +263,42 @@ def run_query(
     return rows
 
 
+def validate_graph(
+    uri: str = "bolt://localhost:7687",
+    user: str = "neo4j",
+    password: str = "password",
+) -> dict[str, Any]:
+    """Read the persisted Neo4j graph and validate its RDF projection with SHACL."""
+    driver = _driver(uri, user, password)
+    try:
+        with driver.session() as session:
+            nodes = [
+                dict(record)
+                for record in session.run(
+                    "MATCH (n) RETURN labels(n) AS labels, properties(n) AS properties"
+                )
+            ]
+            relationships = [
+                dict(record)
+                for record in session.run(
+                    """
+                    MATCH (source)-[r]->(target)
+                    RETURN labels(source) AS source_labels,
+                           properties(source) AS source_properties,
+                           type(r) AS type,
+                           labels(target) AS target_labels,
+                           properties(target) AS target_properties
+                    """
+                )
+            ]
+    finally:
+        driver.close()
+
+    from .semantic_validation import validate_neo4j_records
+
+    return validate_neo4j_records(nodes, relationships)
+
+
 # ---------------------------------------------------------------------------
 # Export Cypher script (no DB needed)
 # ---------------------------------------------------------------------------

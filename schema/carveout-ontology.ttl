@@ -1,0 +1,64 @@
+@prefix : <https://splitwise-it.example/ontology/carveout#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://splitwise-it.example/ontology/carveout>
+    a owl:Ontology ;
+    rdfs:label "IT Carve-out Portfolio Ontology" ;
+    rdfs:comment "OWL vocabulary for carve-out assets, dependencies, licenses, and transitional services." .
+
+:Asset a owl:Class ;
+    rdfs:label "IT asset" ;
+    rdfs:comment "An application, data store, or infrastructure component in the separation portfolio." .
+:Application a owl:Class ; rdfs:subClassOf :Asset .
+:DataStore a owl:Class ; rdfs:subClassOf :Asset .
+:Infrastructure a owl:Class ; rdfs:subClassOf :Asset .
+:TSAService a owl:Class ;
+    rdfs:label "Transitional service" ;
+    rdfs:comment "A service temporarily provided by the parent company during separation." .
+:Licence a owl:Class ;
+    rdfs:label "Software licence" ;
+    rdfs:comment "A licence associated with a portfolio asset." .
+
+:dependsOn a owl:ObjectProperty ;
+    rdfs:domain :Asset ; rdfs:range :Asset ;
+    rdfs:comment "The source asset requires the target asset or service to operate." .
+:calls a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:readsFrom a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:writesTo a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:hostedOn a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:authenticatesVia a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:connectsVia a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn .
+:coveredByTSA a owl:ObjectProperty ;
+    rdfs:domain :Asset ; rdfs:range :TSAService .
+:licensedUnder a owl:ObjectProperty ;
+    rdfs:domain :Asset ; rdfs:range :Licence .
+
+:id a owl:DatatypeProperty ; rdfs:range xsd:string .
+:name a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:assetType a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:owner a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:criticality a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:integer .
+:users a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:integer .
+:sensitive a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:boolean .
+:effortWeeks a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:integer .
+:buildEffortWeeks a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:integer .
+:wave a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:integer .
+:strategy a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:plannedCompletion a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:function a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:hosting a owl:DatatypeProperty ; rdfs:domain :Asset ; rdfs:range xsd:string .
+:service a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:string .
+:provider a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:string .
+:startDate a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:date .
+:endDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+:monthlyCost a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:decimal .
+:extendable a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:boolean .
+:extensionMonths a owl:DatatypeProperty ; rdfs:domain :TSAService ; rdfs:range xsd:integer .
+:vendor a owl:DatatypeProperty ; rdfs:domain :Licence ; rdfs:range xsd:string .
+:product a owl:DatatypeProperty ; rdfs:domain :Licence ; rdfs:range xsd:string .
+:transferable a owl:DatatypeProperty ; rdfs:domain :Licence ; rdfs:range xsd:boolean .
+:annualCost a owl:DatatypeProperty ; rdfs:domain :Licence ; rdfs:range xsd:decimal .
+:noticePeriodDays a owl:DatatypeProperty ; rdfs:domain :Licence ; rdfs:range xsd:integer .
