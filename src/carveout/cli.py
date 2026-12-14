@@ -22,7 +22,7 @@ from .cypher_queries import QUERIES
 
 ROOT = Path(__file__).resolve().parents[2]
 
-_NEO4J_COMMANDS = ("neo4j-load", "neo4j-query", "neo4j-export")
+_NEO4J_COMMANDS = ("neo4j-load", "neo4j-query", "neo4j-export", "neo4j-validate")
 _PLAN_COMMANDS  = ("validate", "schema", "graph", "strategy", "waves",
                    "generate", "evaluate", "sensitivity", "run-all", "agent", "agent-resume", "agent-status", "optimize",
                    "explain", "compare", "scenario", "report")
@@ -467,7 +467,26 @@ def run(args: argparse.Namespace) -> int:
                     clear=not args.no_clear,
                 )
                 print(f"Neo4j load complete: {counts}")
+                from .neo4j_store import validate_graph as neo4j_validate
+                validation = neo4j_validate(
+                    uri=args.neo4j_uri,
+                    user=args.neo4j_user,
+                    password=args.neo4j_password,
+                )
+                print(f"OWL/SHACL validation: {json.dumps(validation, ensure_ascii=False)}")
+                if not validation["conforms"]:
+                    return 2
             return 0
+
+        if args.command == "neo4j-validate":
+            from .neo4j_store import validate_graph as neo4j_validate
+            validation = neo4j_validate(
+                uri=args.neo4j_uri,
+                user=args.neo4j_user,
+                password=args.neo4j_password,
+            )
+            print(json.dumps(validation, indent=2, ensure_ascii=False))
+            return 0 if validation["conforms"] else 2
 
         if args.command == "neo4j-query":
             from .neo4j_store import run_query
@@ -495,7 +514,7 @@ def run(args: argparse.Namespace) -> int:
             print(f"Wrote {args.command} outputs to {output_dir}")
         return 0
 
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, ImportError) as exc:
         print(f"Error: {exc}")
         return 2
 
@@ -629,6 +648,15 @@ def main() -> int:
     sub_load.add_argument("--no-clear", action="store_true",
                           help="Do not wipe the graph before loading")
     sub_load.add_argument("--ai", action="store_true")
+
+    # ── neo4j-validate ─────────────────────────────────────────────────────
+    sub_validate = subparsers.add_parser(
+        "neo4j-validate",
+        help="Validate the persisted Neo4j graph against OWL/SHACL schemas",
+    )
+    _add_common(sub_validate)
+    _add_neo4j_conn(sub_validate)
+    sub_validate.add_argument("--ai", action="store_true")
 
     # ── neo4j-export ───────────────────────────────────────────────────────
     sub_exp = subparsers.add_parser(

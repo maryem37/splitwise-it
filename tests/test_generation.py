@@ -240,6 +240,10 @@ def test_dashboard_tracks_pipeline_data_and_has_svg_arrowheads(tmp_path):
     assert '"marker"' in html
     assert "marker-end" in html
     assert metrics["latest_planned_completion"] in html
+    assert "No CP-SAT comparison is included in this dashboard export" in html
+    assert "Not run" in html
+    assert '"1.38"' not in html
+    assert '"-$0.55M"' not in html
 
     # Mutate effort_weeks on INF-01 and verify dashboard updates dynamically
     for asset in portfolio.assets:
